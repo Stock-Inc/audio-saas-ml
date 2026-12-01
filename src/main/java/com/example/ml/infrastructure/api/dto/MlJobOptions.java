@@ -12,7 +12,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
         }
         """)
 public record MlJobOptions(
-        @Schema(description = "Enable speaker diarization")
+        @Schema(description = "Identify speakers in transcript segments. When disabled, segments retain text and timestamps and speaker is null.")
         boolean diarization,
 
         @Schema(description = "Generate summary")
