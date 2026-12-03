@@ -4,6 +4,7 @@ import com.example.ml.core.model.MlJobStatus;
 import com.example.ml.core.service.CreateMlJobCommand;
 import com.example.ml.core.service.MlJobService;
 import com.example.ml.infrastructure.api.dto.CreateMlJobResponseDTO;
+import com.example.ml.infrastructure.api.dto.ErrorResponseDTO;
 import com.example.ml.infrastructure.api.dto.MlJobOptions;
 import com.example.ml.infrastructure.api.dto.MlJobResultResponseDTO;
 import com.example.ml.infrastructure.api.dto.MlJobStatusResponseDTO;
@@ -56,12 +57,18 @@ public class MlJobController {
             @ApiResponse(
                     responseCode = "400",
                     description = "Invalid request",
-                    content = @Content
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ErrorResponseDTO.class)
+                    )
             ),
             @ApiResponse(
                     responseCode = "500",
                     description = "Internal server error",
-                    content = @Content
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ErrorResponseDTO.class)
+                    )
             )
     })
     public ResponseEntity<CreateMlJobResponseDTO> createMlJob(
@@ -116,12 +123,18 @@ public class MlJobController {
             @ApiResponse(
                     responseCode = "400",
                     description = "ML job not found",
-                    content = @Content
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ErrorResponseDTO.class)
+                    )
             ),
             @ApiResponse(
                     responseCode = "500",
                     description = "Internal server error",
-                    content = @Content
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ErrorResponseDTO.class)
+                    )
             )
     })
     public ResponseEntity<MlJobStatusResponseDTO> getJobStatus(@PathVariable UUID jobId) {
@@ -145,12 +158,18 @@ public class MlJobController {
             @ApiResponse(
                     responseCode = "404",
                     description = "ML job not found or not completed",
-                    content = @Content
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ErrorResponseDTO.class)
+                    )
             ),
             @ApiResponse(
                     responseCode = "500",
                     description = "Internal server error",
-                    content = @Content
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ErrorResponseDTO.class)
+                    )
             )
     })
     public ResponseEntity<MlJobResultResponseDTO> getJobResult(@PathVariable UUID jobId) {

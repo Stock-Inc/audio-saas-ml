@@ -1,5 +1,7 @@
 package com.example.ml.core.pipeline;
 
+import com.example.ml.core.exception.AnalysisException;
+import com.example.ml.core.exception.TranscriptionException;
 import com.example.ml.core.model.MlJob;
 import com.example.ml.core.model.MlJobStatus;
 import com.example.ml.core.model.MlResult;
@@ -31,7 +33,8 @@ public class MlProcessingPipeline implements MlJobProcessingPipeline {
             job.changeStatus(MlJobStatus.TRANSCRIBING);
             databasePort.save(job);
 
-            MlResult.Transcript transcript = sttClientPort.transcribe(job.getFileUrl(), job.isDiarization());
+            log.info("Start transcribing job '{}'", job.getJobId());
+            MlResult.Transcript transcript = transcribe(job);
             MlResult halfResult = new MlResult(transcript, null);
             job.changeResult(halfResult);
 
@@ -39,18 +42,38 @@ public class MlProcessingPipeline implements MlJobProcessingPipeline {
             if (job.isSummary() || job.isTasks()) {
                 job.changeStatus(MlJobStatus.ANALYSING);
                 databasePort.save(job);
-                analysis = analysisClientPort.analyze(transcript, job.isSummary(), job.isTasks());
+                log.info("Start analysing job '{}'", job.getJobId());
+                analysis = analyze(job, transcript);
             }
 
             job.complete(new MlResult(transcript, analysis));
             databasePort.save(job);
+            log.info("Job '{}' completed", job.getJobId());
 
         } catch (Exception e) {
-            log.error("Processing failed for job '{}'", job.getJobId(), e);
+            log.error("Processing failed for job '{}' (status {})", job.getJobId(), job.getStatus(), e);
             job.changeStatus(MlJobStatus.FAILED);
             databasePort.save(job);
         }
 
         messageBrokerPort.publish(job);
+    }
+
+    private MlResult.Transcript transcribe(MlJob job) {
+        try {
+            return sttClientPort.transcribe(job.getFileUrl(), job.isDiarization());
+        } catch (RuntimeException e) {
+            throw new TranscriptionException("Transcription failed for job " + job.getJobId(), e);
+        }
+    }
+
+    private MlResult.Analysis analyze(MlJob job, MlResult.Transcript transcript) {
+        try {
+            return analysisClientPort.analyze(transcript, job.isSummary(), job.isTasks());
+        } catch (AnalysisException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            throw new AnalysisException("Analysis failed for job " + job.getJobId(), e);
+        }
     }
 }

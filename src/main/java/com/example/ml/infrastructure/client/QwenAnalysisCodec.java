@@ -1,5 +1,6 @@
 package com.example.ml.infrastructure.client;
 
+import com.example.ml.core.exception.AnalysisException;
 import com.example.ml.core.model.MlResult;
 import com.example.ml.infrastructure.client.config.QwenProperties;
 import com.example.ml.infrastructure.client.dto.QwenAnalysisResponse;
@@ -90,8 +91,7 @@ public class QwenAnalysisCodec {
         return analysis;
     }
 
-    private static RuntimeException invalidResponse(String reason) {
-        // TODO: exceptions
-        return new RuntimeException("Invalid Qwen response: " + reason);
+    private static AnalysisException invalidResponse(String reason) {
+        return new AnalysisException("Invalid Qwen response: " + reason);
     }
 }
