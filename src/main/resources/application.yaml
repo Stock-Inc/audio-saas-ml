@@ -39,6 +39,7 @@ ml:
   qwen:
     url: ${ML_QWEN_URL:http://localhost:11434/v1}
     model: ${ML_QWEN_MODEL:qwen3:8b}
+    analysis-reasoning-effort: ${ML_QWEN_ANALYSIS_REASONING_EFFORT:low}
     api-key: ${ML_QWEN_API_KEY:}
     read-timeout: ${ML_QWEN_READ_TIMEOUT:10m}
     connect-timeout: ${ML_QWEN_CONNECT_TIMEOUT:10s}
