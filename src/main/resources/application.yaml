@@ -19,7 +19,6 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
 
   kafka:
     bootstrap-servers: ${KAFKA_URL}

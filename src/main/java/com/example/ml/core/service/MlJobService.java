@@ -5,6 +5,7 @@ import com.example.ml.core.pipeline.MlJobProcessingPipeline;
 import com.example.ml.core.port.outgoing.FileStoragePort;
 import com.example.ml.core.port.outgoing.MlJobDatabasePort;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -14,6 +15,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class MlJobService {
     private final MlJobDatabasePort databasePort;
     private final FileStoragePort fileStoragePort;
@@ -30,7 +32,7 @@ public class MlJobService {
             InputStream inputStream = file.getInputStream();
             fileUrl = fileStoragePort.save(inputStream, jobId);
         } catch (IOException e) {
-            throw new RuntimeException();
+            throw new RuntimeException("Failed to open upload for job " + jobId, e);
         }
 
 
@@ -48,6 +50,7 @@ public class MlJobService {
 
         databasePort.save(job);
         pipeline.processJobAsync(job);
+        log.info("Job '{}' with recordId '{}' accepted", job.getJobId(), job.getRecordId());
         return job;
     }
 

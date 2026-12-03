@@ -27,7 +27,7 @@ public class LocalFileStorageAdapter implements FileStoragePort {
             return targetLocation.toAbsolutePath().toString();
         } catch (IOException e) {
             // TODO: exception
-            throw new RuntimeException(e);
+            throw new RuntimeException("Failed to store file for job " + jobId, e);
         }
 
     }
@@ -40,7 +40,7 @@ public class LocalFileStorageAdapter implements FileStoragePort {
             Files.delete(deletePath);
         } catch (IOException e) {
             // TODO: exception
-            throw new RuntimeException();
+            throw new RuntimeException("Failed to delete file " + deletePath, e);
         }
     }
 }

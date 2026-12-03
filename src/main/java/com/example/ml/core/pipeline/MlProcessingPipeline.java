@@ -31,6 +31,7 @@ public class MlProcessingPipeline implements MlJobProcessingPipeline {
             job.changeStatus(MlJobStatus.TRANSCRIBING);
             databasePort.save(job);
 
+            log.info("Start transcribing job '{}'", job.getJobId());
             MlResult.Transcript transcript = sttClientPort.transcribe(job.getFileUrl(), job.isDiarization());
             MlResult halfResult = new MlResult(transcript, null);
             job.changeResult(halfResult);
@@ -39,14 +40,16 @@ public class MlProcessingPipeline implements MlJobProcessingPipeline {
             if (job.isSummary() || job.isTasks()) {
                 job.changeStatus(MlJobStatus.ANALYSING);
                 databasePort.save(job);
+                log.info("Start analysing job '{}'", job.getJobId());
                 analysis = analysisClientPort.analyze(transcript, job.isSummary(), job.isTasks());
             }
 
             job.complete(new MlResult(transcript, analysis));
             databasePort.save(job);
+            log.info("Job '{}' completed", job.getJobId());
 
         } catch (Exception e) {
-            log.error("Processing failed for job '{}'", job.getJobId(), e);
+            log.error("Processing failed for job '{}' (status {})", job.getJobId(), job.getStatus(), e);
             job.changeStatus(MlJobStatus.FAILED);
             databasePort.save(job);
         }
