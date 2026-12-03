@@ -1,5 +1,6 @@
 package com.example.ml.infrastructure.kafka;
 
+import com.example.ml.core.exception.ResultPublishException;
 import com.example.ml.core.model.MlJob;
 import com.example.ml.core.port.outgoing.MessageBrokerPort;
 import com.example.ml.infrastructure.kafka.dto.MlJobResultEvent;
@@ -35,9 +36,11 @@ public class KafkaEventProducerAdapter implements MessageBrokerPort {
             log.info("Event '{}' published in Kafka", mlJob.getJobId());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Interrupted while publishing job " + mlJob.getJobId() + " to " + resultTopic, e);
+            throw new ResultPublishException(mlJob.getJobId(), resultTopic, e);
         } catch (ExecutionException e) {
-            throw new IllegalStateException("Failed to publish job " + mlJob.getJobId() + " to " + resultTopic, e.getCause());
+            throw new ResultPublishException(mlJob.getJobId(), resultTopic, e.getCause());
+        } catch (RuntimeException e) {
+            throw new ResultPublishException(mlJob.getJobId(), resultTopic, e);
         }
     }
 }

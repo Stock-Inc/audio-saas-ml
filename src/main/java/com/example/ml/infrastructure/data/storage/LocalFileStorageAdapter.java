@@ -1,5 +1,6 @@
 package com.example.ml.infrastructure.data.storage;
 
+import com.example.ml.core.exception.FileStorageException;
 import com.example.ml.core.port.outgoing.FileStoragePort;
 import org.springframework.stereotype.Component;
 
@@ -26,8 +27,7 @@ public class LocalFileStorageAdapter implements FileStoragePort {
 
             return targetLocation.toAbsolutePath().toString();
         } catch (IOException e) {
-            // TODO: exception
-            throw new RuntimeException("Failed to store file for job " + jobId, e);
+            throw new FileStorageException("Failed to store file for job " + jobId, e);
         }
 
     }
@@ -39,8 +39,7 @@ public class LocalFileStorageAdapter implements FileStoragePort {
         try {
             Files.delete(deletePath);
         } catch (IOException e) {
-            // TODO: exception
-            throw new RuntimeException("Failed to delete file " + deletePath, e);
+            throw new FileStorageException("Failed to delete file " + deletePath, e);
         }
     }
 }
