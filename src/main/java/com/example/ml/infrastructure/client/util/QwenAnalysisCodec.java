@@ -1,4 +1,4 @@
-package com.example.ml.infrastructure.client;
+package com.example.ml.infrastructure.client.util;
 
 import com.example.ml.core.exception.AnalysisException;
 import com.example.ml.core.model.MlResult;
@@ -45,6 +45,7 @@ public class QwenAnalysisCodec {
     }
 
     public QwenChatRequest createRequest(MlResult.Transcript transcript, boolean summary, boolean tasks) {
+        String input = QwenTranscriptFormat.forAnalysis(transcript);
         String summaryInstruction = summary
                 ? "Include summary, topics, keyPoints and decisions. "
                 : "Omit summary, topics, keyPoints and decisions. ";
@@ -54,27 +55,17 @@ public class QwenAnalysisCodec {
         return new QwenChatRequest(
                 properties.model(),
                 false,
+                properties.analysisReasoningEffort(),
                 new QwenChatRequest.ResponseFormat("json_object"),
                 List.of(
                         new QwenChatRequest.Message("system", prompt),
-                        new QwenChatRequest.Message("user", objectMapper.writeValueAsString(transcript))
+                        new QwenChatRequest.Message("user", input)
                 )
         );
     }
 
     private QwenAnalysisResponse parseResponse(QwenChatResponse response) {
-        if (response == null || response.choices() == null || response.choices().isEmpty()
-                || response.choices().getFirst() == null) {
-            throw invalidResponse("missing choices");
-        }
-        QwenChatResponse.Choice choice = response.choices().getFirst();
-        if (choice.finishReason() != null && !"stop".equals(choice.finishReason())) {
-            throw invalidResponse("completion did not finish normally");
-        }
-        if (choice.message() == null || choice.message().content() == null) {
-            throw invalidResponse("missing message content");
-        }
-
+        String content = QwenTranscriptFormat.content(response);
         QwenAnalysisResponse analysis = objectMapper.rebuild()
                 .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
                 .withCoercionConfig(LogicalType.Textual, config -> config
@@ -84,7 +75,7 @@ public class QwenAnalysisCodec {
                 .build()
                 .readerFor(QwenAnalysisResponse.class)
                 .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
-                .readValue(choice.message().content());
+                .readValue(content);
         if (analysis == null) {
             throw invalidResponse("empty analysis");
         }

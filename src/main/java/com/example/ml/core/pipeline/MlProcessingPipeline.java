@@ -9,6 +9,7 @@ import com.example.ml.core.port.outgoing.AnalysisClientPort;
 import com.example.ml.core.port.outgoing.MessageBrokerPort;
 import com.example.ml.core.port.outgoing.MlJobDatabasePort;
 import com.example.ml.core.port.outgoing.SttClientPort;
+import com.example.ml.core.port.outgoing.TranscriptCorrectionPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
@@ -23,6 +24,7 @@ public class MlProcessingPipeline implements MlJobProcessingPipeline {
 
     private final MlJobDatabasePort databasePort;
     private final SttClientPort sttClientPort;
+    private final TranscriptCorrectionPort transcriptCorrectionPort;
     private final MessageBrokerPort messageBrokerPort;
     private final AnalysisClientPort analysisClientPort;
 
@@ -34,9 +36,10 @@ public class MlProcessingPipeline implements MlJobProcessingPipeline {
             databasePort.save(job);
 
             log.info("Start transcribing job '{}'", job.getJobId());
-            MlResult.Transcript transcript = transcribe(job);
-            MlResult halfResult = new MlResult(transcript, null);
-            job.changeResult(halfResult);
+            MlResult.Transcript rawTranscript = transcribe(job);
+            log.info("Start correcting transcript for job '{}'", job.getJobId());
+            MlResult.Transcript transcript = transcriptCorrectionPort.correct(rawTranscript);
+            job.changeResult(new MlResult(transcript, null));
 
             MlResult.Analysis analysis = null;
             if (job.isSummary() || job.isTasks()) {
