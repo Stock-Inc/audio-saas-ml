@@ -7,26 +7,44 @@ import com.example.ml.infrastructure.client.dto.QwenAnalysisResponse;
 import com.example.ml.infrastructure.client.dto.QwenChatRequest;
 import com.example.ml.infrastructure.client.dto.QwenChatResponse;
 import com.example.ml.infrastructure.client.mapper.QwenAnalysisMapper;
-import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.cfg.CoercionAction;
 import tools.jackson.databind.cfg.CoercionInputShape;
+import tools.jackson.databind.node.ObjectNode;
 import tools.jackson.databind.type.LogicalType;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.StringJoiner;
 
 @Component
 @ConditionalOnProperty(prefix = "ml.processing", name = "mock-enabled", havingValue = "false", matchIfMissing = true)
-@RequiredArgsConstructor
 public class QwenAnalysisCodec {
 
     private final QwenProperties properties;
     private final ObjectMapper objectMapper;
     private final QwenAnalysisMapper mapper;
+    private final String basePrompt;
+    private final String summaryPrompt;
+    private final String tasksPrompt;
+    private final String outputPrompt;
+
+    public QwenAnalysisCodec(QwenProperties properties, ObjectMapper objectMapper, QwenAnalysisMapper mapper)
+            throws IOException {
+        this.properties = properties;
+        this.objectMapper = objectMapper;
+        this.mapper = mapper;
+        this.basePrompt = readPrompt(properties.basePrompt());
+        this.summaryPrompt = readPrompt(properties.summaryPrompt());
+        this.tasksPrompt = readPrompt(properties.tasksPrompt());
+        this.outputPrompt = readPrompt(properties.outputPrompt());
+    }
 
     public MlResult.Analysis toAnalysis(QwenChatResponse response, boolean summary, boolean tasks) {
         QwenAnalysisResponse result = parseResponse(response);
@@ -46,11 +64,6 @@ public class QwenAnalysisCodec {
 
     public QwenChatRequest createRequest(MlResult.Transcript transcript, boolean summary, boolean tasks) {
         String input = QwenTranscriptFormat.forAnalysis(transcript);
-        String summaryInstruction = summary
-                ? "Include summary, topics, keyPoints and decisions. "
-                : "Omit summary, topics, keyPoints and decisions. ";
-        String tasksInstruction = tasks ? "Include tasks." : "Omit tasks.";
-        String prompt = properties.systemPrompt().stripTrailing() + "\n" + summaryInstruction + tasksInstruction;
 
         return new QwenChatRequest(
                 properties.model(),
@@ -58,10 +71,36 @@ public class QwenAnalysisCodec {
                 properties.analysisReasoningEffort(),
                 new QwenChatRequest.ResponseFormat("json_object"),
                 List.of(
-                        new QwenChatRequest.Message("system", prompt),
+                        new QwenChatRequest.Message("system", systemPrompt(summary, tasks)),
                         new QwenChatRequest.Message("user", input)
                 )
         );
+    }
+
+    private String systemPrompt(boolean summary, boolean tasks) {
+        StringJoiner prompt = new StringJoiner("\n\n").add(basePrompt);
+        ObjectNode example = objectMapper.createObjectNode();
+        if (summary) {
+            prompt.add(summaryPrompt);
+            example.put("summary", "...");
+            example.putArray("topics").add("...");
+            example.putArray("keyPoints").add("...");
+            example.putArray("decisions").add("...");
+        }
+        if (tasks) {
+            prompt.add(tasksPrompt);
+            example.putArray("tasks").addObject().put("text", "...").putNull("assignee");
+        }
+        prompt.add("This example shows only the response structure. Use [] for any list without evidence.\n" + example);
+        return prompt.add(outputPrompt).toString();
+    }
+
+    private static String readPrompt(Resource resource) throws IOException {
+        String prompt = resource.getContentAsString(StandardCharsets.UTF_8).stripTrailing();
+        if (prompt.isEmpty()) {
+            throw new IllegalStateException("Empty Qwen prompt: " + resource.getDescription());
+        }
+        return prompt;
     }
 
     private QwenAnalysisResponse parseResponse(QwenChatResponse response) {

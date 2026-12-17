@@ -1,0 +1,4 @@
+Return one JSON object with exactly the fields shown above. Keep the keys in English.
+Determine the main language from the spoken text alone. Ignore the language of these instructions and examples.
+Write every description and list item in that language. For a Russian transcript, write in Russian.
+Use concise, natural language and avoid repetitive phrasing.
