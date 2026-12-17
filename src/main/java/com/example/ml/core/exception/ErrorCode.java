@@ -1,0 +1,18 @@
+package com.example.ml.core.exception;
+
+public enum ErrorCode {
+    INVALID_REQUEST,
+    JOB_NOT_FOUND,
+    RESULT_UNAVAILABLE,
+
+    FILE_READ_FAILED,
+    FILE_STORAGE_FAILED,
+
+    TRANSCRIPTION_FAILED,
+    CORRECTION_FAILED,
+    ANALYSIS_FAILED,
+
+    RESULT_PUBLISH_FAILED,
+
+    INTERNAL_ERROR
+}

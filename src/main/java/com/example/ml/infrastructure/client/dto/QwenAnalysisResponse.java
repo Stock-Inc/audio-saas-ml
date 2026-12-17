@@ -1,6 +1,7 @@
 package com.example.ml.infrastructure.client.dto;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 public record QwenAnalysisResponse(
         String summary,
@@ -12,5 +13,13 @@ public record QwenAnalysisResponse(
     public record Task(
             String text,
             String assignee
-    ) {}
+    ) {
+        private static final Pattern SPEAKER_LABEL = Pattern.compile("(?iU)\\bs[0-9]+\\b");
+
+        public Task {
+            if (assignee != null && (assignee.isBlank() || SPEAKER_LABEL.matcher(assignee).find())) {
+                assignee = null;
+            }
+        }
+    }
 }

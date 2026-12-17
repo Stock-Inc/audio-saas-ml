@@ -8,6 +8,15 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface SpringDataMlJobRepository extends JpaRepository<MlJobEntity, UUID> {
+    @Query(value = """
+        SELECT * FROM ml_jobs
+        WHERE status = 'QUEUED'
+        ORDER BY created_at, job_id
+        LIMIT 1
+        FOR UPDATE SKIP LOCKED
+        """, nativeQuery = true)
+    Optional<MlJobEntity> lockNextQueued();
+
     @Query("""
         SELECT e FROM MlJobEntity e
         WHERE e.jobId = :jobId

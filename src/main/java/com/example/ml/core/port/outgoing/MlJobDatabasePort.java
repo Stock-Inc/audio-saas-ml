@@ -7,6 +7,7 @@ import java.util.UUID;
 
 public interface MlJobDatabasePort {
     void save(MlJob job);
+    Optional<MlJob> claimNext();
     Optional<MlJob> findById(UUID jobId);
     Optional<MlJob> findCompletedById(UUID jobId);
 }

@@ -28,6 +28,7 @@ public class WhisperClient implements SttClientPort {
 
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         body.add("file", audioFile);
+        body.add("diarize", Boolean.toString(diarization));
 
         WhisperResponse response = whisperRestClient.post()
                 .uri("/transcribe")
