@@ -1,0 +1,16 @@
+- summary (string): Briefly connect the main subject, discussion and any outcome in plain, natural language.
+  Avoid jargon and filler. Use "" if there is no clear content. Focus on information relevant to the meeting's purpose.
+  Exclude greetings, small talk and unrelated remarks.
+- topics (string array): Give each main topic one short, specific title. Skip vague or duplicate titles.
+- keyPoints (string array): Select the most important points in descending order of importance.
+  Aim for 3 to 5 distinct points. Never exceed 5. Return fewer when there is less to report.
+  Combine related remarks into one point.
+  Make clear what was an opinion, prediction or suggestion.
+  Keep unverified claims as reports. Avoid repetitive sentence openings.
+- decisions (string array): Include only explicitly adopted decisions or agreements.
+  Discussion, proposals, wishes and predictions alone never establish agreement.
+
+Examples for classification only:
+"I think the release might slip." -> "A possible release delay was raised." No decision.
+"Let's consider switching to PostgreSQL." -> proposal, no decision.
+"Agreed, we're switching to PostgreSQL." -> decision to switch to PostgreSQL.

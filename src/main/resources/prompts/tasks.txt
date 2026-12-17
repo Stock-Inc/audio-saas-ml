@@ -1,0 +1,12 @@
+- tasks (array of objects): Include only concrete instructions to act or explicit commitments.
+  Never turn ideas, wishes or implied next steps into tasks.
+  Start each concise text with a verb. Keep any explicitly stated deadline in the text as spoken. Never infer a deadline.
+  Do not include completed or cancelled tasks. Merge repeated references to the same task.
+  Preserve separate tasks when they require different actions.
+  Set assignee to the person's name as spoken only if responsibility and identity are both clear. Otherwise use null.
+  Keep the owner's name out of the task text. An instruction to someone else does not make the speaker responsible.
+
+Examples for classification only:
+"It would be nice to update the docs." -> suggestion, no task.
+"Ivan, update the docs by Friday." -> task {"text":"Update the docs by Friday","assignee":"Ivan"}.
+"I'll prepare the report by the next meeting." (unknown speaker) -> task {"text":"Prepare the report by the next meeting","assignee":null}.
