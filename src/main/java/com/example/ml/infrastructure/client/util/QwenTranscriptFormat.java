@@ -13,15 +13,6 @@ import java.util.StringJoiner;
 final class QwenTranscriptFormat {
     private QwenTranscriptFormat() {}
 
-    static String forCorrection(MlResult.Transcript transcript) {
-        validate(transcript);
-        StringJoiner lines = new StringJoiner("\n");
-        for (MlResult.Segment segment : transcript.segments()) {
-            lines.add(segment.id() + "|" + lineText(segment.text()));
-        }
-        return lines.toString();
-    }
-
     static String forAnalysis(MlResult.Transcript transcript) {
         validate(transcript);
         Map<String, String> speakerIds = new HashMap<>();

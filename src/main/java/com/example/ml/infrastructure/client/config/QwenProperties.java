@@ -13,7 +13,6 @@ public record QwenProperties(
         Duration connectTimeout,
         String apiKey,
         String systemPrompt,
-        String correctionPrompt,
         String analysisReasoningEffort
 ) {
 }

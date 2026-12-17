@@ -9,7 +9,6 @@ import com.example.ml.core.port.outgoing.AnalysisClientPort;
 import com.example.ml.core.port.outgoing.MessageBrokerPort;
 import com.example.ml.core.port.outgoing.MlJobDatabasePort;
 import com.example.ml.core.port.outgoing.SttClientPort;
-import com.example.ml.core.port.outgoing.TranscriptCorrectionPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -23,7 +22,6 @@ public class MlProcessingPipeline implements MlJobProcessingPipeline {
 
     private final MlJobDatabasePort databasePort;
     private final SttClientPort sttClientPort;
-    private final TranscriptCorrectionPort transcriptCorrectionPort;
     private final MessageBrokerPort messageBrokerPort;
     private final AnalysisClientPort analysisClientPort;
 
@@ -31,10 +29,9 @@ public class MlProcessingPipeline implements MlJobProcessingPipeline {
     public void processJob(MlJob job) {
         try {
             log.info("Start transcribing job '{}'", job.getJobId());
-            MlResult.Transcript rawTranscript = transcribe(job);
-            log.info("Start correcting transcript for job '{}'", job.getJobId());
-            MlResult.Transcript transcript = transcriptCorrectionPort.correct(rawTranscript);
+            MlResult.Transcript transcript = transcribe(job);
             job.changeResult(new MlResult(transcript, null));
+            log.info("End transcribing job '{}'", job.getJobId());
 
             MlResult.Analysis analysis = null;
             if (job.isSummary() || job.isTasks()) {
@@ -42,6 +39,7 @@ public class MlProcessingPipeline implements MlJobProcessingPipeline {
                 databasePort.save(job);
                 log.info("Start analysing job '{}'", job.getJobId());
                 analysis = analyze(job, transcript);
+                log.info("End analyzing job '{}'", job.getJobId());
             }
 
             job.complete(new MlResult(transcript, analysis));
@@ -49,7 +47,7 @@ public class MlProcessingPipeline implements MlJobProcessingPipeline {
             log.info("Job '{}' completed", job.getJobId());
 
         } catch (Exception e) {
-            log.error("Processing failed for job '{}' (status {})", job.getJobId(), job.getStatus(), e);
+            log.error("Processing job '{}' failed (status '{}')", job.getJobId(), job.getStatus(), e);
             job.changeStatus(MlJobStatus.FAILED);
             databasePort.save(job);
         }

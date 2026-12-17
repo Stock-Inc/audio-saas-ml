@@ -2,11 +2,9 @@ package com.example.ml.infrastructure.client;
 
 import com.example.ml.core.model.MlResult;
 import com.example.ml.core.port.outgoing.AnalysisClientPort;
-import com.example.ml.core.port.outgoing.TranscriptCorrectionPort;
 import com.example.ml.infrastructure.client.dto.QwenChatRequest;
 import com.example.ml.infrastructure.client.dto.QwenChatResponse;
 import com.example.ml.infrastructure.client.util.QwenAnalysisCodec;
-import com.example.ml.infrastructure.client.util.QwenCorrectionCodec;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
@@ -16,20 +14,10 @@ import org.springframework.web.client.RestClient;
 @Component
 @ConditionalOnProperty(prefix = "ml.processing", name = "mock-enabled", havingValue = "false", matchIfMissing = true)
 @RequiredArgsConstructor
-public class QwenClient implements AnalysisClientPort, TranscriptCorrectionPort {
+public class QwenClient implements AnalysisClientPort {
 
     private final RestClient qwenRestClient;
     private final QwenAnalysisCodec codec;
-    private final QwenCorrectionCodec correctionCodec;
-
-    @Override
-    public MlResult.Transcript correct(MlResult.Transcript transcript) {
-        QwenChatRequest request = correctionCodec.createRequest(transcript);
-        if (transcript.segments().isEmpty()) {
-            return transcript;
-        }
-        return correctionCodec.toTranscript(complete(request), transcript);
-    }
 
     @Override
     public MlResult.Analysis analyze(MlResult.Transcript transcript, boolean summary, boolean tasks) {
