@@ -12,7 +12,6 @@ import com.example.ml.core.port.outgoing.SttClientPort;
 import com.example.ml.core.port.outgoing.TranscriptCorrectionPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -28,13 +27,9 @@ public class MlProcessingPipeline implements MlJobProcessingPipeline {
     private final MessageBrokerPort messageBrokerPort;
     private final AnalysisClientPort analysisClientPort;
 
-    @Async
     @Override
-    public void processJobAsync(MlJob job) {
+    public void processJob(MlJob job) {
         try {
-            job.changeStatus(MlJobStatus.TRANSCRIBING);
-            databasePort.save(job);
-
             log.info("Start transcribing job '{}'", job.getJobId());
             MlResult.Transcript rawTranscript = transcribe(job);
             log.info("Start correcting transcript for job '{}'", job.getJobId());

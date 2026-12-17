@@ -103,8 +103,12 @@ services:
       ML_QWEN_CONNECT_TIMEOUT: ${ML_QWEN_CONNECT_TIMEOUT:-10s}
       ML_KAFKA_TOPIC_JOB_RESULTS: ${ML_KAFKA_TOPIC_JOB_RESULTS}
       ML_PROCESSING_MOCK_ENABLED: ${ML_PROCESSING_MOCK_ENABLED:-false}
+      ML_QUEUE_WORKERS: ${ML_QUEUE_WORKERS:-1}
+      ML_QUEUE_POLL_INTERVAL_MS: ${ML_QUEUE_POLL_INTERVAL_MS:-1000}
       ML_UPLOAD_MAX_FILE_SIZE: ${ML_UPLOAD_MAX_FILE_SIZE:-100MB}
       ML_UPLOAD_MAX_REQUEST_SIZE: ${ML_UPLOAD_MAX_REQUEST_SIZE:-101MB}
+    volumes:
+      - ml_storage:/tmp/ml_storage
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
@@ -118,3 +122,4 @@ services:
 volumes:
   pg_data:
   kafka_data:
+  ml_storage:

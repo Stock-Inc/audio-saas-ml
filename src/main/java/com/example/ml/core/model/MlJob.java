@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @RequiredArgsConstructor
@@ -14,6 +15,8 @@ import java.util.UUID;
 public class MlJob {
     private final UUID jobId;
     private final UUID recordId;
+    @Builder.Default
+    private Instant createdAt = Instant.now();
     @Builder.Default
     private MlJobStatus status = MlJobStatus.QUEUED;
 
