@@ -8,7 +8,6 @@ import com.example.ml.core.port.outgoing.MlJobDatabasePort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,20 +21,20 @@ public class MockMlProcessingPipeline implements MlJobProcessingPipeline {
     private final MessageBrokerPort messageBrokerPort;
 
     @Override
-    @Async
-    public void processJobAsync(MlJob job) {
+    public void processJob(MlJob job) {
         try {
-            job.changeStatus(MlJobStatus.TRANSCRIBING);
-            databasePort.save(job);
-
             MlResult result = generateMockResult(job.isDiarization());
             job.changeResult(new MlResult(result.transcript(), null));
             Thread.sleep(3000);
-            job.changeStatus(MlJobStatus.ANALYSING);
-            databasePort.save(job);
+            MlResult.Analysis analysis = null;
+            if (job.isSummary() || job.isTasks()) {
+                job.changeStatus(MlJobStatus.ANALYSING);
+                databasePort.save(job);
+                Thread.sleep(3000);
+                analysis = result.analysis();
+            }
 
-            Thread.sleep(3000);
-            job.complete(result);
+            job.complete(new MlResult(result.transcript(), analysis));
             databasePort.save(job);
         } catch (Exception e) {
             log.error("Mock processing failed for job '{}'", job.getJobId(), e);

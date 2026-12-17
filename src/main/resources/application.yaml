@@ -36,6 +36,9 @@ spring:
         max.block.ms: 10000
 
 ml:
+  queue:
+    workers: ${ML_QUEUE_WORKERS:1}
+    poll-interval-ms: ${ML_QUEUE_POLL_INTERVAL_MS:1000}
   qwen:
     url: ${ML_QWEN_URL:http://localhost:11434/v1}
     model: ${ML_QWEN_MODEL:qwen3:8b}

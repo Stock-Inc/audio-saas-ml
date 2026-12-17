@@ -5,8 +5,6 @@ import com.example.ml.core.exception.InvalidRequestException;
 import com.example.ml.core.exception.JobNotFoundException;
 import com.example.ml.core.exception.ResultUnavailableException;
 import com.example.ml.core.model.MlJob;
-import com.example.ml.core.model.MlJobStatus;
-import com.example.ml.core.pipeline.MlJobProcessingPipeline;
 import com.example.ml.core.port.outgoing.FileStoragePort;
 import com.example.ml.core.port.outgoing.MlJobDatabasePort;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +22,6 @@ import java.util.UUID;
 public class MlJobService {
     private final MlJobDatabasePort databasePort;
     private final FileStoragePort fileStoragePort;
-    private final MlJobProcessingPipeline pipeline;
 
     public MlJob createJob(CreateMlJobCommand command) {
         if (command == null || command.requestId() == null || command.recordId() == null) {
@@ -43,8 +40,6 @@ public class MlJobService {
             throw new FileReadException(jobId, e);
         }
 
-
-        // TODO: mapper
         MlJob job = MlJob.builder()
                 .jobId(jobId)
                 .recordId(command.recordId())
@@ -57,7 +52,6 @@ public class MlJobService {
                 .build();
 
         databasePort.save(job);
-        pipeline.processJobAsync(job);
         log.info("Job '{}' with recordId '{}' accepted", job.getJobId(), job.getRecordId());
         return job;
     }
